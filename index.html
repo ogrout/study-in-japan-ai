@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study in Japan for Africa — AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">SJ</div>
+      <div>
+        <div class="brand-name">Study in Japan</div>
+        <div class="brand-sub">for Africa</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-tab="email">
+        <span class="nav-icon">✉</span>
+        <span>メール作成</span>
+      </button>
+      <button class="nav-item" data-tab="sns">
+        <span class="nav-icon">◈</span>
+        <span>SNS投稿</span>
+      </button>
+      <button class="nav-item" data-tab="inquiry">
+        <span class="nav-icon">◎</span>
+        <span>問い合わせ対応</span>
+      </button>
+      <button class="nav-item" data-tab="translate">
+        <span class="nav-icon">⟷</span>
+        <span>翻訳</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="api-status" id="api-status">
+        <span class="status-dot"></span>
+        <span id="status-text">API未設定</span>
+      </div>
+      <button class="key-btn" onclick="toggleKeyPanel()">APIキーを設定</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <div class="key-panel" id="key-panel" style="display:none;">
+      <div class="key-panel-inner">
+        <p class="key-label">Anthropic APIキーを入力してください</p>
+        <div class="key-row">
+          <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+          <button onclick="saveKey()">保存</button>
+        </div>
+        <p class="key-note">キーはブラウザ内にのみ保存されます。外部には送信されません。</p>
+      </div>
+    </div>
+
+    <!-- EMAIL TAB -->
+    <div class="panel active" id="tab-email">
+      <div class="panel-header">
+        <h1>メール作成</h1>
+        <p>学生・大学・パートナー機関へのメールをAIが自動生成します</p>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>宛先の種類</label>
+          <select id="email-to">
+            <option>アフリカの学生（英語）</option>
+            <option>日本の大学担当者（日本語）</option>
+            <option>パートナー機関（英語）</option>
+            <option>JICA・政府機関（英語）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>メールの目的</label>
+          <select id="email-purpose">
+            <option>奨学金の案内（MEXT）</option>
+            <option>奨学金の案内（JICA）</option>
+            <option>説明会への招待</option>
+            <option>書類提出の依頼</option>
+            <option>フォローアップ</option>
+            <option>合格通知</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>伝えたいポイント（簡単にメモ）</label>
+          <textarea id="email-notes" rows="4" placeholder="例：MEXT奨学金の締め切りが3月末、書類3点必要（成績証明・推薦状・語学証明）、説明会は2月15日オンライン開催..."></textarea>
+        </div>
+        <div class="field full">
+          <label>トーン</label>
+          <div class="tone-btns">
+            <button class="tone-btn active" data-tone="formal">フォーマル</button>
+            <button class="tone-btn" data-tone="friendly">フレンドリー</button>
+            <button class="tone-btn" data-tone="urgent">緊急・重要</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-generate" onclick="generate('email')">メールを生成する</button>
+        <button class="btn-clear" onclick="clearPanel('email')">クリア</button>
+      </div>
+      <div class="result-area" id="result-email" style="display:none;">
+        <div class="result-header">
+          <span>生成されたメール</span>
+          <button class="copy-btn" onclick="copyResult('email')">コピー</button>
+        </div>
+        <div class="result-text" id="result-email-text"></div>
+      </div>
+    </div>
+
+    <!-- SNS TAB -->
+    <div class="panel" id="tab-sns">
+      <div class="panel-header">
+        <h1>SNS投稿</h1>
+        <p>Facebook・Instagram・WhatsApp向けの投稿文を生成します</p>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>プラットフォーム</label>
+          <select id="sns-platform">
+            <option>Facebook</option>
+            <option>Instagram</option>
+            <option>WhatsApp（一斉送信）</option>
+            <option>YouTube概要欄</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>投稿テーマ</label>
+          <select id="sns-theme">
+            <option>奨学金情報（MEXT）</option>
+            <option>奨学金情報（JICA）</option>
+            <option>奨学金情報（民間企業）</option>
+            <option>日本留学体験談</option>
+            <option>日本の文化紹介</option>
+            <option>イベント・説明会告知</option>
+            <option>YouTube動画告知</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>追加したい内容</label>
+          <textarea id="sns-notes" rows="4" placeholder="例：締め切り日、リンク、特別なメッセージ、ハッシュタグの希望など..."></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-generate" onclick="generate('sns')">投稿文を生成する</button>
+        <button class="btn-clear" onclick="clearPanel('sns')">クリア</button>
+      </div>
+      <div class="result-area" id="result-sns" style="display:none;">
+        <div class="result-header">
+          <span>生成された投稿文</span>
+          <button class="copy-btn" onclick="copyResult('sns')">コピー</button>
+        </div>
+        <div class="result-text" id="result-sns-text"></div>
+      </div>
+    </div>
+
+    <!-- INQUIRY TAB -->
+    <div class="panel" id="tab-inquiry">
+      <div class="panel-header">
+        <h1>問い合わせ対応</h1>
+        <p>学生からの質問に対する返答案をAIが作成します</p>
+      </div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>学生からの質問・問い合わせ内容</label>
+          <textarea id="inquiry-text" rows="5" placeholder="例：I want to apply for MEXT scholarship but I don't know where to start. What documents do I need and what is the deadline?"></textarea>
+        </div>
+        <div class="field">
+          <label>返答の言語</label>
+          <select id="inquiry-lang">
+            <option>英語で返答</option>
+            <option>日本語で返答</option>
+            <option>英語と日本語両方</option>
+            <option>フランス語で返答</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>返答のスタイル</label>
+          <select id="inquiry-style">
+            <option>丁寧・公式</option>
+            <option>フレンドリー・カジュアル</option>
+            <option>簡潔・箇条書き</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-generate" onclick="generate('inquiry')">返答案を生成する</button>
+        <button class="btn-clear" onclick="clearPanel('inquiry')">クリア</button>
+      </div>
+      <div class="result-area" id="result-inquiry" style="display:none;">
+        <div class="result-header">
+          <span>生成された返答案</span>
+          <button class="copy-btn" onclick="copyResult('inquiry')">コピー</button>
+        </div>
+        <div class="result-text" id="result-inquiry-text"></div>
+      </div>
+    </div>
+
+    <!-- TRANSLATE TAB -->
+    <div class="panel" id="tab-translate">
+      <div class="panel-header">
+        <h1>翻訳</h1>
+        <p>書類・メール・投稿文を素早く翻訳します</p>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>翻訳の方向</label>
+          <select id="trans-dir">
+            <option>日本語 → 英語</option>
+            <option>英語 → 日本語</option>
+            <option>英語 → フランス語</option>
+            <option>フランス語 → 英語</option>
+            <option>日本語 → フランス語</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>文書の種類</label>
+          <select id="trans-type">
+            <option>メール・メッセージ</option>
+            <option>公式書類・レポート</option>
+            <option>SNS投稿</option>
+            <option>案内文・お知らせ</option>
+            <option>YouTube台本</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>翻訳するテキスト</label>
+          <textarea id="trans-text" rows="6" placeholder="ここに翻訳したいテキストを貼り付けてください..."></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-generate" onclick="generate('translate')">翻訳する</button>
+        <button class="btn-clear" onclick="clearPanel('translate')">クリア</button>
+      </div>
+      <div class="result-area" id="result-translate" style="display:none;">
+        <div class="result-header">
+          <span>翻訳結果</span>
+          <button class="copy-btn" onclick="copyResult('translate')">コピー</button>
+        </div>
+        <div class="result-text" id="result-translate-text"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
